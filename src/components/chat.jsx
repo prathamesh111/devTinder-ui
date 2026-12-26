@@ -1,90 +1,74 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { useParams } from "react-router";
+import { createSocketConnection } from "../utils/socket";
 
 const Chat = () => {
-  const { id } = useParams();
-  const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([]);
+  const [message, setMessage] = useState([{ text: "hello world" }]);
+  const [newMessage, setNewMessage] = useState("");
+  const { targetUserId } = useParams();
+  const user = useSelector((store) => store.user);
+  const userID = user?._id;
 
-  const handleSend = (event) => {
-    event.preventDefault();
-    const text = message.trim();
-    if (!text) return;
+  const sendMessage = (msg) => {
+    if (!msg.trim()) return; // Prevent sending empty messages
 
-    setMessages((currentMessages) => [
-      ...currentMessages,
-      { id: crypto.randomUUID(), text },
-    ]);
-    setMessage("");
+    console.log("Sending message:", msg);
+
+    const socket = createSocketConnection();
+
+    socket.emit("sendMessage", {
+      firstname: user.firstName,
+      userId: userID,
+      targetUserId,
+      text: msg,
+    });
   };
 
+  useEffect(() => {
+    if (!userID) return;
+    const socket = createSocketConnection();
+    //as soon as the component mounts, we want to join the chat room with the target user
+
+    socket.emit("joinChat", {
+      firstname: user.firstName,
+      userId: userID,
+      targetUserId,
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [userID, targetUserId]);
+
   return (
-    <section className="mx-auto my-6 w-full max-w-3xl px-3 sm:my-10 sm:px-6">
-      <div className="card h-[min(76dvh,48rem)] min-h-[28rem] overflow-hidden border border-base-300 bg-base-100 shadow-xl sm:h-[min(72dvh,48rem)]">
-        <header className="flex items-center gap-3 border-b border-base-300 bg-base-200 px-4 py-3 sm:px-6">
-          <div
-            className="avatar placeholder"
-            aria-hidden="true"
-          >
-            <div className="w-11 rounded-full bg-primary text-primary-content">
-              <span className="text-lg">C</span>
-            </div>
+    <section className="mx-auto my-6 flex h-[min(76dvh,48rem)] min-h-[28rem] w-full max-w-3xl flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xl">
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+        {message.map((msg, index) => (
+          <div key={index} className="chat chat-start">
+            <div className="chat-bubble">{msg.text}</div>
           </div>
-          <div>
-            <h1 className="font-semibold">Chat</h1>
-            <p className="text-sm text-base-content/60">
-              {id ? `Conversation with ${id}` : "Your conversation"}
-            </p>
-          </div>
-        </header>
+        ))}
+      </div>
 
-        <div
-          className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6"
-          aria-live="polite"
-          aria-label="Messages"
+      <div className="flex gap-2 border-t border-base-300 p-3">
+        <label className="sr-only" htmlFor="chat-message">
+          Message
+        </label>
+        <input
+          className="input input-bordered min-w-0 flex-1"
+          id="chat-message"
+          placeholder="Write a message..."
+          value={newMessage}
+          onChange={(e) => setNewMessage(e.target.value)}
+        />
+        <button
+          onClick={() => sendMessage(newMessage)}
+          className="btn btn-primary"
+          type="button"
         >
-          {messages.length === 0 ? (
-            <div className="m-auto text-center">
-              <p className="font-medium">No messages yet</p>
-              <p className="mt-1 text-sm text-base-content/60">
-                Send a message to start the conversation.
-              </p>
-            </div>
-          ) : (
-            messages.map((item) => (
-              <div className="chat chat-end" key={item.id}>
-                <div className="chat-bubble chat-bubble-primary break-words">
-                  {item.text}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        <form
-          className="flex items-end gap-2 border-t border-base-300 bg-base-100 p-3 sm:gap-3 sm:p-4"
-          onSubmit={handleSend}
-        >
-          <label className="sr-only" htmlFor="chat-message">
-            Message
-          </label>
-          <textarea
-            className="textarea textarea-bordered max-h-32 min-h-12 flex-1 resize-y"
-            id="chat-message"
-            name="message"
-            placeholder="Write a message..."
-            rows={1}
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-          />
-          <button
-            className="btn btn-primary min-h-12"
-            type="submit"
-            disabled={!message.trim()}
-          >
-            Send
-          </button>
-        </form>
+          Send
+        </button>
       </div>
     </section>
   );
