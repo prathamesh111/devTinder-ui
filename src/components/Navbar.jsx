@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router";
 import { BASE_URL } from "../utils/constants";
 import { removeUser } from "../utils/userSlice";
-import { removeConnection } from "../utils/connectionsSlice";
+import { removeConnections } from "../utils/connectionsSlice";
 import { removeFeed } from "../utils/feedSlice";
 import { emptyReqUsers } from "../utils/requestsSlice";
 
@@ -30,7 +30,7 @@ const Navbar = () => {
         { withCredentials: true },
       );
       dispatch(removeUser());
-      dispatch(removeConnection());
+      dispatch(removeConnections());
       dispatch(removeFeed());
       dispatch(emptyReqUsers());
       navigate("/login");

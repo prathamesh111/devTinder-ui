@@ -4,7 +4,7 @@ import Footer from "./Footer";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { addUser, removeUser } from "../utils/userSlice";
-import { removeConnection } from "../utils/connectionsSlice";
+import { removeConnections } from "../utils/connectionsSlice";
 import { removeFeed } from "../utils/feedSlice";
 import { emptyReqUsers } from "../utils/requestsSlice";
 import { useEffect, useLayoutEffect } from "react";
@@ -24,7 +24,7 @@ const Wrapper = () => {
       (err) => {
         if (err.response?.status === 401) {
           dispatch(removeUser());
-          dispatch(removeConnection());
+          dispatch(removeConnections());
           dispatch(removeFeed());
           dispatch(emptyReqUsers());
           navigate("/login", { replace: true });

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
 import UserCard from "./UserCard";
 import {removeFromRequests} from "../utils/requestsSlice";
+import {removeConnections} from "../utils/connectionsSlice";
 import Loader from "./loader";
 
 const Requests = () => {
@@ -22,7 +23,9 @@ const Requests = () => {
         {},
         { withCredentials: true },
       );
-
+      if(status === "accepted"){
+        dispatch(removeConnections());
+      }
       dispatch(
         removeFromRequests(requestId),
       );

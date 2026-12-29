@@ -9,6 +9,7 @@ import Feed from "./components/Feed";
 import Connections from "./components/Connections";
 import Requests from "./components/Requests";
 import Chat from "./components/chat";
+import ErrorPage from "./components/ErrorPage";
 
 function App() {
   return (
@@ -24,6 +25,24 @@ function App() {
               <Route path="connections" element={<Connections />} />
               <Route path="requests" element={<Requests />} />
               <Route path="chat/:targetUserId" element={<Chat />} />
+              <Route
+                path="error"
+                element={
+                  <ErrorPage
+                    title="Something went wrong"
+                    message="We couldn't complete that action, so you may still be logged in. Please try again."
+                  />
+                }
+              />
+              <Route
+                path="*"
+                element={
+                  <ErrorPage
+                    title="Page not found"
+                    message="The page you're looking for doesn't exist."
+                  />
+                }
+              />
             </Route>
           </Routes>
         </BrowserRouter>
