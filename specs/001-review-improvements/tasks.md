@@ -17,8 +17,8 @@
 
 **Purpose**: Start from clean lint and safe dependencies.
 
-- [ ] T001 [P] Fix the 8 unused-parameter lint errors in src/utils/userSlice.js, src/utils/feedSlice.js, src/utils/requestsSlice.js and src/utils/connectionsSlice.js
-- [ ] T002 [P] Fix the unused `setMessage` error and the `useEffect` dependency warning in src/components/chat.jsx
+- [x] T001 [P] Fix the 8 unused-parameter lint errors in src/utils/userSlice.js, src/utils/feedSlice.js, src/utils/requestsSlice.js and src/utils/connectionsSlice.js
+- [x] T002 [P] Fix the unused `setMessage` error and the `useEffect` dependency warning in src/components/chat.jsx
 - [ ] T003 Uninstall `socket.io` (keep `socket.io-client`), run `npm audit fix`, then run `npm audit` again and record anything left in the pull request; changes package.json and package-lock.json
 
 **Checkpoint**: `npm run lint` and `npm run build` pass.

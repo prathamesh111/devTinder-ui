@@ -11,7 +11,7 @@ const requestsSlice = createSlice({
             const newReq = state.filter((request) => request._id !== action.payload)
             return newReq;
         },
-        emptyReqUsers: (state, actions) => {
+        emptyReqUsers: () => {
             return null
         }
     }

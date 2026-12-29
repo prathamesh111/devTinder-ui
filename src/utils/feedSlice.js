@@ -11,7 +11,7 @@ const feedSlice = createSlice({
             const newFeed = state.filter((f) => f._id !== action.payload)
             return newFeed;
         },
-        removeFeed : (state,action) => {
+        removeFeed : () => {
             return null;
         }
     }

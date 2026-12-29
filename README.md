@@ -73,7 +73,8 @@ The app sends every request to `/api`. In development, Vite forwards these to `h
 | `npm run dev` | Start the development server |
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
-| `npm run lint` | Check the code with ESLint |
+| `npm run lint` | Check the code with ESLint. Warnings also fail |
+| `npm run lint:fix` | Fix the problems ESLint can fix itself |
 | `npm test` | Run all tests once |
 | `npm run test:watch` | Rerun tests as you edit |
 
@@ -98,6 +99,10 @@ src/
   main.jsx      Entry point
 tests/          Tests, with a fake API in server.js
 ```
+
+## Linting
+
+Every commit runs `npm run lint` first and is blocked if it finds a problem. `npm install` turns this on through the hook in `.githooks/pre-commit`.
 
 ## Testing
 

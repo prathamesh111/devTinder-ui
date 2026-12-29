@@ -4,11 +4,12 @@ import { useParams } from "react-router";
 import { createSocketConnection } from "../utils/socket";
 
 const Chat = () => {
-  const [message, setMessage] = useState([{ text: "hello world" }]);
+  const [message] = useState([{ text: "hello world" }]);
   const [newMessage, setNewMessage] = useState("");
   const { targetUserId } = useParams();
   const user = useSelector((store) => store.user);
   const userID = user?._id;
+  const firstName = user?.firstName;
 
   const sendMessage = (msg) => {
     if (!msg.trim()) return; // Prevent sending empty messages
@@ -31,7 +32,7 @@ const Chat = () => {
     //as soon as the component mounts, we want to join the chat room with the target user
 
     socket.emit("joinChat", {
-      firstname: user.firstName,
+      firstname: firstName,
       userId: userID,
       targetUserId,
     });
@@ -39,7 +40,7 @@ const Chat = () => {
     return () => {
       socket.disconnect();
     };
-  }, [userID, targetUserId]);
+  }, [userID, firstName, targetUserId]);
 
   return (
     <section className="mx-auto my-6 flex h-[min(76dvh,48rem)] min-h-[28rem] w-full max-w-3xl flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xl">
