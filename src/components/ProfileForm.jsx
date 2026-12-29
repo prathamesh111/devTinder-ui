@@ -1,23 +1,40 @@
 import { useState } from "react";
-import UserCard from "./UserCard";
+import ProfilePreview from "./ProfilePreview";
 import { BASE_URL } from "../utils/constants";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
 
+const Field = ({ id, label, className = "", children }) => (
+  <div className={`flex flex-col gap-1.5 ${className}`}>
+    <label htmlFor={id} className="text-sm font-medium">
+      {label}
+    </label>
+    {children}
+  </div>
+);
+
 const ProfileForm = ({ user }) => {
   const [firstName, setfirstName] = useState(user.firstName);
   const [lastName, setlastName] = useState(user.lastName);
-  const [age, setAge] = useState(user.age);
-  const [about, setAbout] = useState(user.about);
-  const [photoUrl, setPhotoUrl] = useState(user.photoUrl);
+  const [age, setAge] = useState(user.age ?? "");
+  const [about, setAbout] = useState(user.about ?? "");
+  const [photoUrl, setPhotoUrl] = useState(user.photoUrl ?? "");
+  const [isSaving, setIsSaving] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   // const [gender, setGender] = useState(user.gender);
   const [error, setError] = useState(null);
 
   const dispatch = useDispatch();
 
-  const saveProfile = async () => {
+  const saveProfile = async (event) => {
+    event.preventDefault();
+    if (isSaving) return;
+
+    setIsSaving(true);
+    setError(null);
+    setShowSuccess(false);
+
     try {
       const res = await axios.patch(
         `${BASE_URL}/profile/edit`,
@@ -26,117 +43,121 @@ const ProfileForm = ({ user }) => {
       );
       dispatch(addUser(res.data.data));
       setShowSuccess(true);
-      setTimeout(() => {
-        setShowSuccess(false);
-      }, 3000);
     } catch (err) {
-      setError(err.response.data.response);
+      setError(
+        err.response?.data?.response || "Could not save your profile. Please try again.",
+      );
+    } finally {
+      setIsSaving(false);
     }
   };
+
   return (
-    <section className="mx-auto my-8 grid w-full max-w-5xl grid-cols-1 items-start gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8">
-      <div className="card w-full border border-base-300 bg-base-100 shadow-md">
-        <div className="card-body gap-4 p-5 sm:p-8">
-          <h2 className="card-title justify-center text-2xl">Edit Profile</h2>
-          <fieldset className="fieldset w-full gap-1">
-              <label className="label" htmlFor="firstName">
-                First Name
-              </label>
-              <input
-                type="text"
-                id="firstName"
-                value={firstName}
-                className="input w-full"
-                onChange={(e) => setfirstName(e.target.value)}
-                placeholder="Enter your first name"
-              />
-          </fieldset>
-          <fieldset className="fieldset w-full gap-1">
-              <label className="label" htmlFor="lastName">
-                Last Name
-              </label>
-              <input
-                type="text"
-                id="lastName"
-                value={lastName}
-                className="input w-full"
-                onChange={(e) => setlastName(e.target.value)}
-                placeholder="Enter your last name"
-              />
-          </fieldset>
-          <fieldset className="fieldset w-full gap-1">
-              <label className="label" htmlFor="age">
-                Age
-              </label>
-              <input
-                type="text"
-                id="age"
-                value={age}
-                className="input w-full"
-                onChange={(e) => setAge(e.target.value)}
-                placeholder="Enter your age"
-              />
-          </fieldset>
-          <fieldset className="fieldset w-full gap-1">
-              <label className="label" htmlFor="photoUrl">
-                Photo URL
-              </label>
-              <input
-                type="text"
-                id="photoUrl"
-                value={photoUrl}
-                className="input w-full"
-                onChange={(e) => setPhotoUrl(e.target.value)}
-                placeholder="Enter your photo URL"
-              />
-          </fieldset>
+    <section className="mx-auto my-8 grid w-full max-w-5xl grid-cols-1 items-start gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div>
+        <h1 className="text-2xl font-bold">Edit Profile</h1>
+        <p className="mt-1 text-base-content/70">Tell other developers who you are.</p>
 
-          {/* <div>
-            <fieldset className="fieldset">
-              <label className="label " htmlFor="gender">
-                Gender
-              </label>
-              <input
-                type="text"
-                id="gender"
-                value={gender}
-                className="input"
-                onChange={(e) => setGender(e.target.value)}
-                placeholder="Please Enter Your Gender"
-              />
-            </fieldset>
-          </div> */}
+        <form
+          onSubmit={saveProfile}
+          onChange={() => setShowSuccess(false)}
+          className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
+        >
+          <Field id="firstName" label="First Name">
+            <input
+              type="text"
+              id="firstName"
+              value={firstName}
+              className="input w-full"
+              onChange={(e) => setfirstName(e.target.value)}
+              autoComplete="given-name"
+              minLength={2}
+              maxLength={30}
+              required
+            />
+          </Field>
+          <Field id="lastName" label="Last Name">
+            <input
+              type="text"
+              id="lastName"
+              value={lastName}
+              className="input w-full"
+              onChange={(e) => setlastName(e.target.value)}
+              autoComplete="family-name"
+              required
+            />
+          </Field>
+          <Field id="age" label="Age">
+            <input
+              type="number"
+              id="age"
+              value={age}
+              className="input w-full"
+              onChange={(e) => setAge(e.target.value)}
+              min={18}
+              max={99}
+            />
+          </Field>
+          <Field id="photoUrl" label="Photo URL" className="sm:col-span-2">
+            <input
+              type="text"
+              id="photoUrl"
+              value={photoUrl}
+              className="input w-full"
+              onChange={(e) => setPhotoUrl(e.target.value)}
+              placeholder="https://example.com/photo.jpg"
+              required
+            />
+          </Field>
+          <Field id="about" label="About" className="sm:col-span-2">
+            <textarea
+              id="about"
+              value={about}
+              className="textarea h-40 w-full resize-none"
+              onChange={(e) => setAbout(e.target.value)}
+              placeholder="What do you build, and who would you like to meet?"
+            />
+          </Field>
 
-          <fieldset className="fieldset w-full gap-1">
-              <label className="label" htmlFor="about">
-                About
-              </label>
-              <textarea
-                id="about"
-                value={about}
-                className="textarea min-h-28 w-full"
-                onChange={(e) => setAbout(e.target.value)}
-                placeholder="Tell people a little about yourself"
-              />
-          </fieldset>
-
-          {error && <div className="text-sm text-error" role="alert">{error}</div>}
-          {showSuccess && (
-            <div className="alert alert-success py-2" role="status">
-              <span>Your changes were saved successfully</span>
+          <div className="flex flex-col-reverse gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-h-6 text-sm">
+              {error && (
+                <p className="font-medium text-red-700" role="alert">
+                  {error}
+                </p>
+              )}
+              {showSuccess && (
+                <p className="font-medium text-green-700" role="status">
+                  Your changes were saved successfully
+                </p>
+              )}
             </div>
-          )}
-          <div className="card-actions mt-2">
-            <button className="btn btn-primary w-full" onClick={saveProfile}>
-              Update Profile
+            <button
+              type="submit"
+              className="btn btn-primary w-full shrink-0 sm:w-40"
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving…" : "Update Profile"}
             </button>
           </div>
-        </div>
+        </form>
       </div>
-      <div className="mx-auto w-full max-w-md lg:sticky lg:top-6">
-        <h2 className="mb-3 text-center text-lg font-semibold">Profile Preview</h2>
-        <UserCard user={{ firstName, lastName, photoUrl, age, about }} />
-      </div>
+
+      <aside
+        aria-labelledby="preview-title"
+        className="mx-auto w-full max-w-sm lg:sticky lg:top-24"
+      >
+        <h2 id="preview-title" className="mb-3 text-sm font-medium text-base-content/70">
+          Profile Preview
+        </h2>
+        <ProfilePreview
+          firstName={firstName}
+          lastName={lastName}
+          age={age}
+          photoUrl={photoUrl}
+          about={about}
+        />
+      </aside>
     </section>
   );
 };

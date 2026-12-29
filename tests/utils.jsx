@@ -43,7 +43,7 @@ export const fillStore = (store) =>
 
 // Opens the avatar menu and clicks one of its items
 export const clickMenuItem = async (user, name) => {
-  await user.click(await screen.findByAltText("Tailwind CSS Navbar component"));
+  await user.click(await screen.findByLabelText("Account menu"));
   await user.click(screen.getByText(name, { selector: "details a, details button" }));
 };
 

@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw/http";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import Navbar from "../src/components/Navbar";
 import { server } from "./server";
 import { clickMenuItem, fillStore, renderApp, renderWithProviders } from "./utils";
@@ -22,6 +22,43 @@ test.each([
   expect(window.location.pathname).toBe(path);
 });
 
+test("the header marks the current page", async () => {
+  renderApp("/requests");
+  const nav = within(await screen.findByRole("navigation", { name: "Main" }));
+  expect(nav.getByRole("link", { name: "Requests" })).toHaveAttribute("aria-current", "page");
+  expect(nav.getByRole("link", { name: "Feed" })).not.toHaveAttribute("aria-current");
+});
+
+describe("the account menu", () => {
+  const openMenu = async () => {
+    const { user } = renderApp("/feed");
+    const button = await screen.findByLabelText("Account menu");
+    const menu = button.closest("details");
+    await user.click(button);
+    expect(menu).toHaveAttribute("open");
+    return { user, button, menu };
+  };
+
+  test("closes on a click outside", async () => {
+    const { user, menu } = await openMenu();
+    await user.click(screen.getByRole("main"));
+    expect(menu).not.toHaveAttribute("open");
+  });
+
+  test("closes on Escape and returns focus to the avatar", async () => {
+    const { user, button, menu } = await openMenu();
+    await user.keyboard("{Escape}");
+    expect(menu).not.toHaveAttribute("open");
+    expect(button).toHaveFocus();
+  });
+
+  test("stays open on a click inside", async () => {
+    const { user, menu } = await openMenu();
+    await user.click(screen.getByText("asha@example.com"));
+    expect(menu).toHaveAttribute("open");
+  });
+});
+
 // Tested on its own, because in the full app the 401 after logout also clears the data
 test("the logout button clears all data", async () => {
   const { user, store } = renderWithProviders(<Navbar />);
@@ -37,7 +74,7 @@ test("the logout button clears all data", async () => {
 test("logging out goes to login", async () => {
   const { user } = renderApp("/feed");
   await screen.findByRole("heading", { name: "Ravi Kumar" });
-  await screen.findByAltText("Tailwind CSS Navbar component");
+  await screen.findByLabelText("Account menu");
 
   server.use(
     http.get("*/api/profile/view", () => new HttpResponse(null, { status: 401 })),
