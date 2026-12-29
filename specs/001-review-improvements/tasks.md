@@ -119,7 +119,7 @@
 
 - [ ] T036 [P] [US4] Use a real form that submits with Enter, and disable the button while submitting, in src/components/Login.jsx
 - [ ] T037 [P] [US4] Use a real form and disable the button while saving in src/components/ProfileForm.jsx
-- [ ] T038 [US4] Let each page pass its own buttons to UserCard, and remove `cardType` and the action props, in src/components/UserCard.jsx, src/components/Feed.jsx, src/components/Requests.jsx and src/components/Connections.jsx
+- [x] T038 [US4] Let each page pass its own buttons to UserCard, and remove `cardType` and the action props, in src/components/UserCard.jsx, src/components/Feed.jsx, src/components/Requests.jsx and src/components/Connections.jsx
 - [ ] T039 [US4] Disable Ignore, Interested, Accept and Reject while their request runs in src/components/Feed.jsx and src/components/Requests.jsx (depends on T038)
 - [ ] T040 [P] [US4] Disable Logout while it runs in src/components/Navbar.jsx
 

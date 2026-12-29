@@ -61,13 +61,24 @@ const Requests = () => {
       <ul className="grid w-full max-w-6xl grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {requests.map((request) => {
           return (
-            <UserCard
-              key={request._id}
-              requestId={request._id}
-              user={request.fromUserId}
-              reviewRequests={reviewRequests}
-              cardType="requests"
-            />
+            <li key={request._id} className="w-full">
+              <UserCard user={request.fromUserId}>
+                <button
+                  type="button"
+                  onClick={() => reviewRequests("rejected", request._id)}
+                  className="btn btn-secondary"
+                >
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  onClick={() => reviewRequests("accepted", request._id)}
+                  className="btn btn-primary"
+                >
+                  Accept
+                </button>
+              </UserCard>
+            </li>
           );
         })}
       </ul>

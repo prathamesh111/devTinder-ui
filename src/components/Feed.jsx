@@ -61,15 +61,31 @@ const Feed = () => {
         </div>
       </>
     );
+
+  const person = feed[0];
+
   return (
     <>
-      <ul className="mx-auto my-8 flex min-h-[calc(100vh-8rem)] w-full max-w-5xl items-center justify-center px-4">
-        <UserCard
-          user={feed[0]}
-          cardType="feed"
-          handleSendRequest={handleSendRequest}
-        />
-      </ul>
+      <div className="mx-auto my-8 flex min-h-[calc(100vh-8rem)] w-full max-w-5xl items-center justify-center px-4">
+        <div className="w-full max-w-md">
+          <UserCard user={person} large>
+            <button
+              type="button"
+              onClick={() => handleSendRequest("ignored", person._id)}
+              className="btn btn-outline btn-secondary min-w-0 flex-1 rounded-full"
+            >
+              Ignore
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendRequest("interested", person._id)}
+              className="btn btn-primary min-w-0 flex-1 rounded-full"
+            >
+              Interested
+            </button>
+          </UserCard>
+        </div>
+      </div>
     </>
   );
 };

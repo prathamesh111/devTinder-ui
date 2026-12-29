@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { addConnection } from "../utils/connectionsSlice";
+import { Link } from "react-router";
 import UserCard from "./UserCard";
 import Loader from "./loader";
 
@@ -38,7 +39,15 @@ const Connections = () => {
       <h1 className="mb-6 text-center text-2xl font-bold">Connections</h1>
       <ul className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {connections.map((connection) => {
-          return <UserCard key={connection._id} user={connection} cardType = "connections" />;
+          return (
+            <li key={connection._id} className="w-full">
+              <UserCard user={connection}>
+                <Link to={`/chat/${connection._id}`} className="btn btn-primary">
+                  Chat
+                </Link>
+              </UserCard>
+            </li>
+          );
         })}
       </ul>
     </section>
