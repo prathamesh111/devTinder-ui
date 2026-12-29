@@ -11,10 +11,10 @@ import Requests from "./components/Requests";
 import Chat from "./components/chat";
 import ErrorPage from "./components/ErrorPage";
 
-function App() {
+function App({ store = appStore }) {
   return (
     <>
-      <Provider store={appStore}>
+      <Provider store={store}>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Wrapper />}>

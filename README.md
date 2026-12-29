@@ -23,6 +23,7 @@ This repository is the React frontend. It needs the [DevTinder API](https://gith
 | API calls | Axios |
 | Real-time | Socket.IO client (in progress) |
 | Build and lint | Vite 8, ESLint 10 |
+| Tests | Vitest, React Testing Library, MSW |
 
 ## Getting started
 
@@ -73,6 +74,8 @@ The app sends every request to `/api`. In development, Vite forwards these to `h
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Check the code with ESLint |
+| `npm test` | Run all tests once |
+| `npm run test:watch` | Rerun tests as you edit |
 
 ## Pages
 
@@ -93,7 +96,35 @@ src/
   utils/        Redux store and slices, constants, socket setup
   App.jsx       Providers and routes
   main.jsx      Entry point
+tests/          Tests, with a fake API in server.js
 ```
+
+## Testing
+
+Run `npm test`. You don't need the API or a database, because [MSW](https://mswjs.io) answers the requests with sample data.
+
+To add a test, create `tests/<name>.test.jsx`:
+
+```jsx
+import { screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw/http";
+import { expect, test } from "vitest";
+import { server } from "./server";
+import { renderApp } from "./utils";
+
+test("shows the end message when nobody is left", async () => {
+  // Replace the default answer for this test only
+  server.use(http.get("*/api/feed", () => HttpResponse.json({ data: [] })));
+
+  renderApp("/feed");
+
+  expect(await screen.findByText(/End of the Feed/)).toBeInTheDocument();
+});
+```
+
+- `tests/server.js` holds the default answers. Add new endpoints there, or the test fails.
+- `tests/utils.jsx` has helpers for opening a page, using the menu and expiring the session.
+- `test.todo` marks a known bug. When you fix one, turn its todo into a real test.
 
 ## Deployment
 

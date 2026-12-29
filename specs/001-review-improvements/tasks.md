@@ -48,8 +48,8 @@
 
 **Purpose**: Shared API layer and test tools. User Story 1 does not need this phase.
 
-- [ ] T012 Install the test packages listed in plan.md and add a `test` script in package.json
-- [ ] T013 Configure Vitest with jsdom in vite.config.js and add the shared setup, including the mock API server, in tests/setup.js (depends on T012)
+- [x] T012 Install the test packages listed in plan.md and add a `test` script in package.json
+- [x] T013 Configure Vitest with jsdom in vite.config.js and add the shared setup, including the mock API server, in tests/setup.js (depends on T012)
 - [ ] T014 Create the RTK Query API with the base query, tags and the `getProfile`, `login`, `signup` and `logout` endpoints (plan.md decisions 1 and 2) in src/services/api.js
 - [ ] T015 Add the expired-session wrapper, with its three exceptions (plan.md decision 3), in src/services/api.js (depends on T014)
 - [ ] T016 Register the API reducer and middleware in src/utils/appStore.js (depends on T014)
