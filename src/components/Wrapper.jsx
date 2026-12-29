@@ -3,8 +3,11 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
-import { addUser } from "../utils/userSlice";
-import { useEffect } from "react";
+import { addUser, removeUser } from "../utils/userSlice";
+import { removeConnection } from "../utils/connectionsSlice";
+import { removeFeed } from "../utils/feedSlice";
+import { emptyReqUsers } from "../utils/requestsSlice";
+import { useEffect, useLayoutEffect } from "react";
 import axios from "axios";
 
 const Wrapper = () => {
@@ -12,6 +15,26 @@ const Wrapper = () => {
   const navigate = useNavigate();
 
   const userData = useSelector((store) => store.user);
+
+  // When any request returns 401, clear the cached data and go to login.
+  // A layout effect, so it is ready before the pages send requests in useEffect.
+  useLayoutEffect(() => {
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (err) => {
+        if (err.response?.status === 401) {
+          dispatch(removeUser());
+          dispatch(removeConnection());
+          dispatch(removeFeed());
+          dispatch(emptyReqUsers());
+          navigate("/login", { replace: true });
+        }
+        return Promise.reject(err);
+      },
+    );
+
+    return () => axios.interceptors.response.eject(interceptor);
+  }, [dispatch, navigate]);
 
   useEffect(() => {
     if (userData) return;
@@ -23,10 +46,7 @@ const Wrapper = () => {
         });
         dispatch(addUser(res.data));
       } catch (err) {
-        if (err.response?.status === 401) {
-          navigate("/login", { replace: true });
-          return;
-        }
+        if (err.response?.status === 401) return; // handled by the interceptor
 
         console.error("Failed to fetch the logged-in user:", err);
       }
